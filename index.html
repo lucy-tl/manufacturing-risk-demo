@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worksite Safety Intelligence · TwelveLabs</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'Milling';
+  font-style: normal;
+  font-weight: 400;
+  src: url('https://d2n8i6crd2t3p1.cloudfront.net/font/milling/205TF-Milling-Duplex1mm.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Milling';
+  font-style: normal;
+  font-weight: 700;
+  src: url('https://d2n8i6crd2t3p1.cloudfront.net/font/milling/205TF-Milling-Triplex1mm.woff2') format('woff2');
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, h5, h6, p, ul, ol, li, figure, blockquote, hr { margin: 0; padding: 0; }
+img { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #F4F3F3;
+  color: #1D1C1B;
+  font-family: 'Milling', 'Noto Sans', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ── Site header ───────────────────────────────────── */
+.site-header {
+  background: #1D1C1B;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+  height: 60px;
+  flex-shrink: 0;
+}
+.site-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #60E21B 0%, #FABA17 32.5%, #FFB592 69%, #FFB0CD 100%);
+}
+.logo-wrap { color: #F4F3F3; display: flex; align-items: center; }
+.header-divider {
+  width: 1px;
+  height: 20px;
+  background: #45423F;
+}
+.header-title {
+  font-family: 'Milling', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #F4F3F3;
+  flex: 1;
+  letter-spacing: -0.01em;
+}
+.demo-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #60E21B;
+  background: rgba(96,226,27,0.12);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(96,226,27,0.3);
+}
+
+.prompt-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #8F8984;
+  background: transparent;
+  border: 1px solid #45423F;
+  border-radius: 8px;
+  padding: 5px 14px;
+  cursor: pointer;
+  margin-left: auto;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.prompt-btn:hover { color: #F4F3F3; border-color: #8F8984; }
+
+/* ── Prompt modal ──────────────────────────────────────── */
+.prompt-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+.prompt-overlay.open { display: flex; }
+.prompt-modal {
+  background: #1D1C1B;
+  border: 1px solid #333231;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 740px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.prompt-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid #333231;
+  flex-shrink: 0;
+}
+.prompt-modal-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #8F8984;
+}
+.prompt-modal-title span {
+  color: #60E21B;
+  margin-right: 10px;
+}
+.prompt-close {
+  background: none;
+  border: none;
+  color: #8F8984;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 2px;
+  transition: color 0.15s;
+}
+.prompt-close:hover { color: #F4F3F3; }
+.prompt-code-wrap {
+  overflow-y: auto;
+  padding: 22px;
+  scrollbar-width: thin;
+  scrollbar-color: #45423F transparent;
+}
+.prompt-code-wrap::-webkit-scrollbar { width: 4px; }
+.prompt-code-wrap::-webkit-scrollbar-thumb { background: #45423F; border-radius: 2px; }
+.prompt-code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #D3D1CF;
+  white-space: pre;
+  margin: 0;
+}
+.prompt-code .c-key   { color: #60E21B; }
+.prompt-code .c-str   { color: #FFD3BE; }
+.prompt-code .c-num   { color: #FABA17; }
+.prompt-code .c-punc  { color: #8F8984; }
+
+/* ── Tab bar ────────────────────────────────────────── */
+.tab-bar {
+  background: #1D1C1B;
+  display: flex;
+  padding: 0 28px;
+  border-bottom: 1px solid #333231;
+  flex-shrink: 0;
+  height: 44px;
+  align-items: flex-end;
+}
+.tab-btn {
+  font-family: 'Milling', sans-serif;
+  font-size: 13px;
+  color: #8F8984;
+  padding: 0 18px 10px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+.tab-btn:hover { color: #F4F3F3; }
+.tab-btn.active {
+  color: #F4F3F3;
+  border-bottom-color: #60E21B;
+}
+.tab-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.tab-badge.peg { background: #1E3A14; color: #60E21B; }
+.tab-badge.rag { background: #3D2E07; color: #FABA17; }
+
+/* ── Main layout ────────────────────────────────────── */
+.page-body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.main-wrap {
+  flex: 1;
+  min-height: 0;
+  display: none;
+}
+.main-wrap.active { display: flex; }
+
+/* ── Video column ────────────────────────────────────── */
+.col-video {
+  width: 52%;
+  flex-shrink: 0;
+  background: #141413;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 16px;
+  height: 100%;
+}
+.video-wrap {
+  flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+}
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.video-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  gap: 12px;
+}
+.vc-left {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #8F8984;
+  line-height: 1.5;
+}
+.vc-left span { color: #F4F3F3; }
+.mute-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #8F8984;
+  background: #333231;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mute-btn:hover { color: #F4F3F3; }
+
+/* ── Segment timeline bar ────────────────────────────── */
+.seg-timeline {
+  display: flex;
+  gap: 3px;
+  margin-top: 10px;
+  height: 34px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.seg-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: filter 0.15s;
+  /* background set inline by JS */
+}
+.seg-block:hover { filter: brightness(1.25); }
+.seg-block-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: rgba(255,255,255,0.22);
+  width: 0%;
+  pointer-events: none;
+}
+.seg-block-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.55);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Segment list column ─────────────────────────────── */
+.col-segs {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 14px 18px 20px;
+  height: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: #D3D1CF transparent;
+}
+.col-segs::-webkit-scrollbar { width: 4px; }
+.col-segs::-webkit-scrollbar-track { background: transparent; }
+.col-segs::-webkit-scrollbar-thumb { background: #D3D1CF; border-radius: 2px; }
+
+.segs-header {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #8F8984;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #D3D1CF;
+  margin-bottom: 12px;
+}
+
+/* ── Segment card ────────────────────────────────────── */
+.seg-card {
+  background: #ECECEC;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 9px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.1s, box-shadow 0.12s;
+  border: 2px solid transparent;
+  user-select: none;
+}
+.seg-card:hover {
+  background: #E2E2E2;
+  transform: translateX(3px);
+}
+.seg-card.active {
+  background: #fff;
+  border-color: #60E21B;
+  box-shadow: 0 2px 12px rgba(96,226,27,0.15);
+}
+
+.seg-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.seg-time {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: #8F8984;
+  padding-top: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.sev-pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.sev-critical { background: #FFCCC0; color: #9D422B; }
+.sev-high     { background: #FDE3A2; color: #7D5D0C; }
+.sev-medium   { background: #ECECEC; color: #45423F; border: 1.5px solid #D3D1CF; }
+.sev-low      { background: #BFF3A4; color: #30710E; }
+/* Active card sev pill needs white bg for contrast */
+.seg-card.active .sev-medium { background: #F4F3F3; }
+
+.seg-activity {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1D1C1B;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.risk-tag {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: #BFF3A4;
+  color: #30710E;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 9px;
+}
+
+.seg-hazards {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 11px;
+}
+.seg-hazards li {
+  font-size: 14px;
+  color: #45423F;
+  line-height: 1.45;
+  padding-left: 17px;
+  position: relative;
+}
+.seg-hazards li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #60E21B;
+  flex-shrink: 0;
+}
+
+.seg-control {
+  font-size: 13px;
+  color: #6B6966;
+  border-top: 1px dashed #D3D1CF;
+  padding-top: 9px;
+  line-height: 1.5;
+}
+.seg-control strong { color: #45423F; }
+
+/* ── RAG tab extras ──────────────────────────────────── */
+.rf-tag {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: #FFD3BE;
+  color: #805B49;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 9px;
+}
+
+.grounded-text {
+  font-size: 13px;
+  color: #45423F;
+  line-height: 1.65;
+  margin-bottom: 11px;
+  border-left: 3px solid #FABA17;
+  padding-left: 11px;
+  background: rgba(250,186,23,0.06);
+  border-radius: 0 6px 6px 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.bs-section {
+  margin-top: 8px;
+}
+.bs-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #8F8984;
+  margin-bottom: 6px;
+}
+.bs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+.bs-pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 0.1s;
+  border: none;
+  background: none;
+}
+.bs-pill:hover { opacity: 0.8; }
+.bs-detected { background: #FFCCC0; color: #9D422B; }
+.bs-moderate { background: #FDE3A2; color: #7D5D0C; }
+.bs-na       { background: #ECECEC; color: #BDBCBB; }
+
+.bs-expand {
+  font-size: 12px;
+  color: #45423F;
+  background: #F4F3F3;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 5px;
+  line-height: 1.65;
+  display: none;
+  border-left: 3px solid #FFCCC0;
+}
+.bs-expand.show { display: block; }
+
+</style>
+</head>
+<body>
+<div class="page-body">
+
+<!-- Header -->
+<header class="site-header">
+  <div class="logo-wrap">
+    <svg viewBox="0 0 179 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:130px;height:auto;">
+      <g>
+        <rect x="10.78" y="12.36" width="15.81" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="0.00" y="12.36" width="8.66" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="30.51" y="12.36" width="9.89" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="31.93" y="9.28" width="8.47" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="41.51" y="9.28" width="6.73" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="38.65" y="6.14" width="7.66" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="41.08" y="3.07" width="2.24" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="18.26" y="27.71" width="3.90" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="25.02" y="27.71" width="2.56" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="28.74" y="27.71" width="6.88" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="32.20" y="24.64" width="2.87" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="12.88" y="27.71" width="2.24" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="23.29" y="30.78" width="2.24" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="21.09" y="33.86" width="2.15" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="29.58" y="0.00" width="2.80" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="13.71" y="9.28" width="7.14" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="26.96" y="3.07" width="4.32" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="24.29" y="6.14" width="6.99" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="46.04" y="12.36" width="4.08" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="7.52" y="15.43" width="20.15" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="25.83" y="21.57" width="7.87" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="10.78" y="18.50" width="25.62" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="6.85" y="21.57" width="9.52" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="15.56" y="24.64" width="3.11" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="26.58" y="24.64" width="3.38" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="9.79" y="24.64" width="3.17" height="2.14" rx="0.63" fill="currentColor"/>
+        <rect x="30.51" y="15.43" width="8.14" height="2.15" rx="0.63" fill="currentColor"/>
+        <rect x="32.40" y="6.12" width="2.24" height="2.15" rx="0.63" fill="currentColor"/>
+      </g>
+      <g transform="translate(58.97 9.09) scale(1)">
+        <path d="M0.700246 2.1445C0.24618 2.1445 0 1.89832 0 1.44426V0.700246C0 0.24618 0.24618 0 0.700246 0H12.6646C13.1187 0 13.3649 0.24618 13.3649 0.700246V1.44426C13.3649 1.89832 13.1187 2.1445 12.6646 2.1445H7.82306V16.8059C7.82306 17.26 7.57688 17.5062 7.12282 17.5062H6.24751C5.79344 17.5062 5.54726 17.26 5.54726 16.8059V2.1445H0.700246Z" fill="currentColor"/>
+        <path d="M14.5079 17.506C14.0976 17.506 13.8405 17.32 13.7202 16.9262L10.3502 6.03404C10.2408 5.68939 10.2463 5.45962 10.3612 5.22438C10.4761 5.00008 10.7004 4.90161 11.0942 4.90161H11.7179C12.1337 4.90161 12.3853 5.08761 12.5057 5.48697L15.241 14.53L15.2903 14.7488L15.3395 14.5191L18.1514 5.4815C18.2718 5.08761 18.5289 4.90161 18.9392 4.90161H20.2084C20.6187 4.90161 20.8758 5.08761 20.9962 5.4815L23.8081 14.5191L23.8628 14.7652L23.9175 14.5245L26.6528 5.48697C26.7732 5.08761 27.0248 4.90161 27.4406 4.90161H28.0533C28.4472 4.90161 28.6715 5.00008 28.7864 5.22438C28.9013 5.45962 28.9068 5.68939 28.7973 6.03404L25.4274 16.9262C25.3071 17.32 25.0499 17.506 24.6396 17.506H23.2337C22.8234 17.506 22.5662 17.32 22.4459 16.9262L19.6394 7.8886L19.5683 7.60412L19.4972 7.8886L16.6962 16.9262C16.5704 17.32 16.3133 17.506 15.903 17.506H14.5079Z" fill="currentColor"/>
+        <path d="M35.6818 17.8126C32.0274 17.8126 29.582 15.2086 29.582 11.122C29.582 7.07914 31.9891 4.59546 35.4739 4.59546C39.0025 4.59546 41.1963 7.13385 41.1963 10.739V11.0071C41.1963 11.4612 40.9501 11.7073 40.496 11.7073H31.8359C32.0274 14.2184 33.4717 15.7392 35.6818 15.7392C37.2191 15.7392 38.1546 15.1374 38.5321 14.0871C38.6743 13.6877 38.8822 13.4798 39.3034 13.4798H40.1076C40.5781 13.4798 40.8571 13.7424 40.775 14.2074C40.4085 16.341 38.4172 17.8126 35.6818 17.8126ZM31.9235 9.81995H38.9259C38.6688 7.7958 37.4215 6.55396 35.4739 6.55396C33.5866 6.55396 32.2955 7.76845 31.9235 9.81995Z" fill="currentColor"/>
+        <path d="M43.209 0.700246C43.209 0.24618 43.4552 0 43.9092 0H44.7408C45.1948 0 45.441 0.24618 45.441 0.700246V16.8059C45.441 17.26 45.1948 17.5062 44.7408 17.5062H43.9092C43.4552 17.5062 43.209 17.26 43.209 16.8059V0.700246Z" fill="currentColor"/>
+        <path d="M51.9967 17.506C51.5918 17.506 51.3402 17.331 51.1925 16.9535L47.0676 6.05045C46.9363 5.71127 46.9308 5.47603 47.0512 5.23532C47.1661 5.00555 47.3958 4.90161 47.7897 4.90161H48.4024C48.8073 4.90161 49.0644 5.07667 49.2066 5.45962L52.5602 14.4753L52.7462 15.0552L52.9322 14.4753L56.2857 5.45962C56.4279 5.07667 56.685 4.90161 57.0899 4.90161H57.7026C58.0965 4.90161 58.3262 5.00555 58.4411 5.23532C58.5615 5.47603 58.556 5.71127 58.4247 6.05045L54.2998 16.9535C54.1521 17.331 53.9005 17.506 53.4956 17.506H51.9967Z" fill="currentColor"/>
+        <path d="M65.176 17.8126C61.5216 17.8126 59.0762 15.2086 59.0762 11.122C59.0762 7.07914 61.4833 4.59546 64.9681 4.59546C68.4967 4.59546 70.6904 7.13385 70.6904 10.739V11.0071C70.6904 11.4612 70.4442 11.7073 69.9902 11.7073H61.3301C61.5216 14.2184 62.9658 15.7392 65.176 15.7392C66.7132 15.7392 67.6487 15.1374 68.0262 14.0871C68.1684 13.6877 68.3763 13.4798 68.7976 13.4798H69.6018C70.0722 13.4798 70.3512 13.7424 70.2692 14.2074C69.9026 16.341 67.9113 17.8126 65.176 17.8126ZM61.4176 9.81995H68.4201C68.163 7.7958 66.9156 6.55396 64.9681 6.55396C63.0807 6.55396 61.7896 7.76845 61.4176 9.81995Z" fill="currentColor"/>
+        <path d="M73.5518 17.5062C73.0977 17.5062 72.8516 17.26 72.8516 16.8059V0.700246C72.8516 0.24618 73.0977 0 73.5518 0H74.4271C74.8812 0 75.1274 0.24618 75.1274 0.700246V15.3507H82.9832C83.4373 15.3507 83.6835 15.5969 83.6835 16.051V16.8059C83.6835 17.26 83.4373 17.5062 82.9832 17.5062H73.5518Z" fill="currentColor"/>
+        <path d="M89.657 4.59546C93.0488 4.59546 94.5861 6.20384 94.5806 8.80241L94.5696 13.6002C94.5696 14.5193 94.6025 15.8377 94.7228 16.7568C94.783 17.2327 94.5806 17.5062 94.0992 17.5062H93.3552C92.923 17.5062 92.6768 17.3421 92.633 17.0084L92.5072 16.062C91.8398 17.1616 90.5323 17.7251 88.9294 17.7251C86.0354 17.7251 84.252 16.0182 84.252 13.6932C84.252 11.6581 85.6853 10.4053 88.1252 10.2303L91.6866 9.9786C92.3321 9.93484 92.3595 9.87466 92.3595 9.27288V8.74223C92.3595 7.34174 91.5115 6.63055 89.657 6.63055C87.8462 6.63055 87.042 7.32532 86.9654 8.2991C86.9326 8.75864 86.7739 9.00482 86.3089 9.00482H85.4555C85.0124 9.00482 84.7334 8.78052 84.7279 8.34287C84.7115 6.29684 86.2159 4.59546 89.657 4.59546ZM86.5059 13.7151C86.5059 14.9405 87.507 15.8213 89.2139 15.8213C91.2107 15.8213 92.3595 14.6177 92.3595 12.8124V11.6253C92.0969 11.7183 91.7851 11.7839 91.4295 11.8167L88.3112 12.1122C87.1733 12.2216 86.5059 12.6592 86.5059 13.7151Z" fill="currentColor"/>
+        <path d="M99.5039 16.8059C99.5039 17.26 99.2577 17.5062 98.8037 17.5062H97.9776C97.5235 17.5062 97.2773 17.26 97.2773 16.8059V0.700246C97.2773 0.24618 97.5235 0 97.9776 0H98.8091C99.2632 0 99.5094 0.24618 99.5094 0.700246V6.47181C100.248 5.31749 101.572 4.59536 103.268 4.59536C106.506 4.59536 108.963 7.16111 108.963 11.2039C108.963 15.2468 106.506 17.8125 103.268 17.8125C101.566 17.8125 100.242 17.0904 99.5039 15.9306V16.8059ZM106.709 11.2039C106.709 8.28807 105.04 6.67422 103.054 6.67422C101.069 6.67422 99.3781 8.28807 99.3781 11.2039C99.3781 14.1198 101.069 15.7337 103.054 15.7337C105.04 15.7337 106.709 14.1198 106.709 11.2039Z" fill="currentColor"/>
+        <path d="M115.418 17.8126C111.474 17.8126 110.369 15.7119 110.391 13.9613C110.396 13.5236 110.675 13.3048 111.119 13.3048H111.906C112.36 13.3048 112.557 13.5455 112.601 13.9995C112.716 15.0827 113.427 15.7502 115.391 15.7502C117.404 15.7502 118.302 15.0335 118.302 13.9284C118.302 12.9546 117.749 12.5991 116.376 12.3638L114.013 11.959C112.032 11.6198 110.719 10.5038 110.719 8.50152C110.719 6.2476 112.393 4.59546 115.49 4.59546C118.695 4.59546 120.364 6.27496 120.337 8.23346C120.331 8.66564 120.041 8.88447 119.604 8.88447H118.805C118.351 8.88447 118.187 8.64376 118.121 8.20063C118.006 7.3855 117.339 6.64149 115.49 6.64149C113.651 6.64149 112.929 7.41833 112.929 8.42493C112.929 9.29477 113.433 9.67771 114.691 9.90201L117.054 10.3178C119.1 10.6788 120.523 11.68 120.523 13.8245C120.523 15.8268 119.314 17.8126 115.418 17.8126Z" fill="currentColor"/>
+      </g>
+    </svg>
+  </div>
+  <div class="header-divider"></div>
+  <div class="header-title">Worksite Safety Intelligence</div>
+  <div class="demo-badge">Demo</div>
+  <button class="prompt-btn" onclick="document.getElementById('promptOverlay').classList.add('open')">View Prompt</button>
+</header>
+
+<!-- Prompt modal -->
+<div class="prompt-overlay" id="promptOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="prompt-modal">
+    <div class="prompt-modal-head">
+      <div class="prompt-modal-title"><span>Pegasus 1.5</span>segment_definitions · time_based_metadata</div>
+      <button class="prompt-close" onclick="document.getElementById('promptOverlay').classList.remove('open')">×</button>
+    </div>
+    <div class="prompt-code-wrap">
+      <pre class="prompt-code" id="promptCode"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Tab bar -->
+<nav class="tab-bar">
+  <button class="tab-btn active" id="btn-x" onclick="switchTab('x')">
+    Threading Tutorial <span class="tab-badge peg">Pegasus</span>
+  </button>
+  <button class="tab-btn" id="btn-b" onclick="switchTab('b')">
+    Lumber Mill <span class="tab-badge peg">Pegasus</span>
+  </button>
+  <button class="tab-btn" id="btn-a" onclick="switchTab('a')">
+    Outdoor Threading <span class="tab-badge peg">Pegasus</span>
+  </button>
+  <button class="tab-btn" id="btn-c" onclick="switchTab('c')">
+    Outdoor Threading + Database <span class="tab-badge rag">+ Knowledge Base</span>
+  </button>
+</nav>
+
+<!-- ── Tab X: Video B, Tutorial — Pegasus ──────── -->
+<div id="tab-x" class="main-wrap active">
+  <div class="col-video">
+    <div class="video-wrap">
+      <video id="player-x" controls playsinline muted></video>
+    </div>
+    <div class="seg-timeline" id="timeline-x"></div>
+    <div class="video-controls">
+      <div class="vc-left">
+        <span id="time-x">0:00</span> &nbsp;·&nbsp; 19m 8s &nbsp;·&nbsp; 1080p
+      </div>
+      <button class="mute-btn" id="mute-x" onclick="toggleMute('x')">🔇 Muted</button>
+    </div>
+  </div>
+  <div class="col-segs">
+    <div class="segs-header">11 segments &nbsp;·&nbsp; Pegasus 1.5 &nbsp;·&nbsp; Lathe pipe threading tutorial</div>
+    <div id="list-x"></div>
+  </div>
+</div>
+
+<!-- ── Tab B: Video C, Pegasus ─────────────────── -->
+<div id="tab-b" class="main-wrap">
+  <div class="col-video">
+    <div class="video-wrap">
+      <video id="player-b" controls playsinline muted></video>
+    </div>
+    <div class="seg-timeline" id="timeline-b"></div>
+    <div class="video-controls">
+      <div class="vc-left">
+        <span id="time-b">0:00</span> &nbsp;·&nbsp; 37m 36s &nbsp;·&nbsp; 1080p
+      </div>
+      <button class="mute-btn" id="mute-b" onclick="toggleMute('b')">🔇 Muted</button>
+    </div>
+  </div>
+  <div class="col-segs">
+    <div class="segs-header">15 segments &nbsp;·&nbsp; Pegasus 1.5 &nbsp;·&nbsp; Lumber mill</div>
+    <div id="list-b"></div>
+  </div>
+</div>
+
+<!-- ── Tab A: Video A, Outdoor Threading — Pegasus ── -->
+<div id="tab-a" class="main-wrap">
+  <div class="col-video">
+    <div class="video-wrap">
+      <video id="player-a" controls playsinline muted></video>
+    </div>
+    <div class="seg-timeline" id="timeline-a"></div>
+    <div class="video-controls">
+      <div class="vc-left">
+        <span id="time-a">0:00</span> &nbsp;·&nbsp; 4m 27s &nbsp;·&nbsp; 1080p
+      </div>
+      <button class="mute-btn" id="mute-a" onclick="toggleMute('a')">🔇 Muted</button>
+    </div>
+  </div>
+  <div class="col-segs">
+    <div class="segs-header">4 segments &nbsp;·&nbsp; Pegasus 1.5 &nbsp;·&nbsp; Outdoor pipe threading yard</div>
+    <div id="list-a"></div>
+  </div>
+</div>
+
+<!-- ── Tab C: Video A, RAG enhanced ─────────────── -->
+<div id="tab-c" class="main-wrap">
+  <div class="col-video">
+    <div class="video-wrap">
+      <video id="player-c" controls playsinline muted></video>
+    </div>
+    <div class="seg-timeline" id="timeline-c"></div>
+    <div class="video-controls">
+      <div class="vc-left">
+        <span id="time-c">0:00</span> &nbsp;·&nbsp; 4m 27s &nbsp;·&nbsp; 1080p
+      </div>
+      <button class="mute-btn" id="mute-c" onclick="toggleMute('c')">🔇 Muted</button>
+    </div>
+  </div>
+  <div class="col-segs">
+    <div class="segs-header">5 segments &nbsp;·&nbsp; Pegasus 1.5 + Industry Knowledge Base &nbsp;·&nbsp; Click pills for hidden hazards</div>
+    <div id="list-c"></div>
+  </div>
+</div>
+
+</div><!-- .page-body -->
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
+<script>
+// ── HLS URLs ────────────────────────────────────────────
+const HLS = {
+  x: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b790f6885aef52c4dd41/hlses/playlist.m3u8",
+  a: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b7da19c0e4a6e766b5e3/hlses/playlist.m3u8",
+  b: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b78fe6aff1c3716d7d38/hlses/playlist.m3u8",
+  c: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b7da19c0e4a6e766b5e3/hlses/playlist.m3u8"
+};
+
+// ── Segment data — Tab X (Pegasus, Pipe Threading Tutorial) ─
+const SEGS_X = [
+  {
+    s: 0, e: 106,
+    severity: "Low",
+    top_risk: "Cuts / lacerations",
+    activity: "Worker at workbench introduces the pipe threading task, handling metal pipe samples and explaining project goals",
+    hazards: [
+      "Sharp edges on metal pipe samples",
+      "Cluttered workbench with tools and parts",
+      "Potential for hand injury while handling metal pieces"
+    ],
+    control: "Wear cut-resistant gloves when handling sharp metal parts."
+  },
+  {
+    s: 106, e: 176,
+    severity: "Low",
+    top_risk: "Cuts / lacerations",
+    activity: "Worker consults Machinery's Handbook to find 2-inch pipe thread specifications — pitch, taper length, and dimensions",
+    hazards: [
+      "Sharp edges on the metal ruler",
+      "Eye strain from reading fine-print technical specifications"
+    ],
+    control: "Handle measuring tools with care to avoid cuts."
+  },
+  {
+    s: 176, e: 249,
+    severity: "Medium",
+    top_risk: "Moving machinery",
+    activity: "Worker explains and verifies the taper attachment setup on the manual lathe using the digital readout (DRO)",
+    hazards: [
+      "Moving carriage and cross slide with pinch points",
+      "Risk of entanglement if machine were running during adjustment",
+      "Sharp edges on lathe tooling and workholding components"
+    ],
+    control: "Ensure the machine is fully stopped before making any adjustments to the taper attachment."
+  },
+  {
+    s: 249, e: 305,
+    severity: "Medium",
+    top_risk: "Crush / pinch",
+    activity: "Worker mounts a rusty 2-inch pipe in the lathe chuck, measures stick-out with a ruler, and tightens chuck jaws",
+    hazards: [
+      "Pinch points between chuck jaws and pipe during tightening",
+      "Sharp and rusted edges on the pipe",
+      "Hand injury risk from chuck key slip or sudden movement"
+    ],
+    control: "Use proper chuck key technique and keep hands clear of jaws during tightening."
+  },
+  {
+    s: 305, e: 453,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Worker faces the pipe end and makes light roughing cuts to establish a shoulder stop using the taper attachment",
+    hazards: [
+      "Rotating workpiece and cutting tool — entanglement and crush risk",
+      "Flying metal chips ejected at high speed toward face and hands",
+      "Worker's face and hands in close proximity to rotating parts"
+    ],
+    control: "Wear safety glasses and face shield; keep hands away from all rotating parts at all times."
+  },
+  {
+    s: 453, e: 532,
+    severity: "Low",
+    top_risk: "Crush / pinch",
+    activity: "Worker mounts a dial indicator on the lathe toolpost to set and measure precise thread cut depth",
+    hazards: [
+      "Pinch points on the cross slide during indicator setup",
+      "Sharp workpiece edges during handling",
+      "Indicator damage if struck by workpiece"
+    ],
+    control: "Secure the dial indicator firmly and keep hands clear of moving slides."
+  },
+  {
+    s: 532, e: 653,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Worker performs the first roughing threading cut, engaging the taper attachment and checking diameter progress with calipers",
+    hazards: [
+      "Rotating workpiece and cutting tool — entanglement risk",
+      "Flying metal chips during threading pass",
+      "Hand proximity to rotating part when measuring diameter with calipers"
+    ],
+    control: "Wear appropriate PPE and ensure machine guards are in place during all cuts."
+  },
+  {
+    s: 653, e: 765,
+    severity: "Medium",
+    top_risk: "Moving machinery",
+    activity: "Worker changes lathe gears to set thread pitch, then performs a chamfering cut on the pipe end using the taper attachment",
+    hazards: [
+      "Pinch points while manually changing gears with machine stopped",
+      "Rotating workpiece and tool during chamfering cut",
+      "Flying metal chips during chamfer pass"
+    ],
+    control: "Ensure machine is fully stopped before changing gears; wear eye protection during all cutting."
+  },
+  {
+    s: 765, e: 885,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Worker takes multiple progressive threading cuts, applying spray cutting lubricant and checking thread form with a gauge between passes",
+    hazards: [
+      "Rotating workpiece and threading tool — entanglement risk",
+      "Flying metal chips during threading passes",
+      "Chemical exposure from spray cutting lubricant"
+    ],
+    control: "Wear safety glasses and gloves; ensure proper ventilation when using spray lubricants."
+  },
+  {
+    s: 885, e: 1061,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Worker performs final threading cuts, checks fit with a thread gauge, and executes a cleanup chamfer on the thread ends",
+    hazards: [
+      "Rotating workpiece and cutting tool during final threading passes",
+      "Flying metal chips throughout threading sequence",
+      "Hand injury risk while checking thread gauge near rotating parts"
+    ],
+    control: "Stop the machine completely before checking thread fit with a gauge."
+  },
+  {
+    s: 1061, e: 1148.5,
+    severity: "Low",
+    top_risk: "Cuts / lacerations",
+    activity: "Worker inspects and tests the finished pipe thread with a coupling gauge, returns to workbench to review the completed part",
+    hazards: [
+      "Sharp edges on finished machined threads",
+      "Hand injury while handling freshly threaded metal components"
+    ],
+    control: "Handle finished parts with care; wear cut-resistant gloves when handling threaded components."
+  }
+];
+
+// ── Segment data — Tab A (Pegasus) ───────────────────────
+const SEGS_A = [
+  {
+    s: 0, e: 23,
+    severity: "High",
+    top_risk: "Manual handling",
+    activity: "Three workers lift and carry a long heavy pipe from the ground and load it into the lathe chuck",
+    hazards: [
+      "Worker bends spine lifting long pipe weighing over 100 kg",
+      "No gloves while handling heavy metal pipe",
+      "Uneven outdoor ground — slip and trip risk during carry",
+      "Rotating chuck within arm's reach during pipe insertion"
+    ],
+    control: "Use mechanical lifting aids or additional personnel to reduce manual lifting strain."
+  },
+  {
+    s: 23, e: 195,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Worker operates lathe to cut external threads on pipe — adjusts tool, monitors process, checks coupling fit",
+    hazards: [
+      "Rotating chuck and pipe within arm's reach — entanglement risk",
+      "No gloves while handling hot metal chips and swarf",
+      "Flying metal shavings ejected at high speed toward face and arms",
+      "Worker's hands near cutting tool during adjustments"
+    ],
+    control: "Ensure machine guards are in place and workers keep hands clear of all rotating parts."
+  },
+  {
+    s: 195, e: 242,
+    severity: "High",
+    top_risk: "Manual handling",
+    activity: "Three workers remove threaded pipe from lathe and carry it horizontally to outdoor storage area",
+    hazards: [
+      "Worker bends spine lifting long threaded pipe over 100 kg",
+      "No gloves while handling heavy freshly-threaded pipe with sharp edges",
+      "Transition from indoor to outdoor uneven ground — slip risk",
+      "Pinch and crush points between pipe ends and nearby surfaces"
+    ],
+    control: "Implement team lifting techniques and use mechanical aids where possible."
+  },
+  {
+    s: 242, e: 267.6,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Worker loads new pipe into lathe chuck, tightens chuck, and begins the next threading cycle",
+    hazards: [
+      "Rotating chuck and new pipe — entanglement risk for hands and clothing",
+      "No gloves or eye protection during chuck tightening",
+      "Flying metal shavings as threading begins",
+      "Pinch points between chuck jaws and pipe during tightening"
+    ],
+    control: "Maintain safe distance from rotating parts and use appropriate PPE including face shield."
+  }
+];
+
+// ── Segment data — Tab B (Pegasus, Lumber Mill) ──────────
+const SEGS_B = [
+  {
+    s: 0, e: 36,
+    severity: "High",
+    top_risk: "Vehicle / forklift",
+    activity: "Large log transported on flatbed truck and maneuvered into the covered factory loading bay",
+    hazards: [
+      "Worker standing near moving truck wheels during backing",
+      "Large log shifting on flatbed during transport",
+      "Limited driver visibility during reversing maneuver"
+    ],
+    control: "Use a dedicated spotter to guide the truck driver during the backing maneuver."
+  },
+  {
+    s: 36, e: 164,
+    severity: "Critical",
+    top_risk: "Falling objects",
+    activity: "Workers use overhead crane and chains to lift the massive log from truck onto factory floor supports",
+    hazards: [
+      "Worker climbing on the suspended log during the lift",
+      "Risk of log swinging or falling from rigging",
+      "Pinch points between log and truck bed during extraction"
+    ],
+    control: "Ensure all personnel are clear of the load path and use tag lines to control swing of suspended log."
+  },
+  {
+    s: 164, e: 259,
+    severity: "Medium",
+    top_risk: "Manual handling",
+    activity: "Workers prepare log for cutting — securing with chains and ropes, positioning on the ground",
+    hazards: [
+      "Manual handling of heavy chains and ropes",
+      "Pinch points while securing the log with metal clamps",
+      "Uneven ground and debris around the log"
+    ],
+    control: "Use mechanical aids or team lifting techniques to handle heavy chains and ropes."
+  },
+  {
+    s: 259, e: 486,
+    severity: "High",
+    top_risk: "Cuts / lacerations",
+    activity: "Worker uses large chainsaw to cut log into smaller sections — standing on the log itself",
+    hazards: [
+      "Worker standing on unstable log surface while operating chainsaw",
+      "Kickback risk from chainsaw during cutting",
+      "Flying wood chips and sawdust toward face and eyes",
+      "No visible hearing protection against chainsaw noise"
+    ],
+    control: "Provide stable platforms for workers and enforce use of full PPE including eye, ear, and face protection."
+  },
+  {
+    s: 486, e: 562,
+    severity: "Critical",
+    top_risk: "Falling objects",
+    activity: "Workers use overhead crane to lift and reposition cut log sections within the factory",
+    hazards: [
+      "Worker climbing on suspended log section during lift",
+      "Risk of log section swinging or dropping on workers below",
+      "Pinch points during lifting and rigging operations"
+    ],
+    control: "Prohibit workers from climbing on suspended loads and ensure proper rigging techniques are used."
+  },
+  {
+    s: 562, e: 667,
+    severity: "Medium",
+    top_risk: "Manual handling",
+    activity: "Workers position large log section onto bandsaw mill tracks and secure with wooden blocks and clamps",
+    hazards: [
+      "Manual handling of heavy log sections onto mill tracks",
+      "Pinch points while securing log with metal clamps",
+      "Slips and trips on sawdust-covered factory floor"
+    ],
+    control: "Implement regular cleaning to remove sawdust and use mechanical aids for positioning heavy logs."
+  },
+  {
+    s: 667, e: 905,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Bandsaw mill cuts log into large planks — workers monitor process and remove cut planks",
+    hazards: [
+      "Exposed moving bandsaw blade during active cutting",
+      "Flying sawdust and wood chips toward workers",
+      "High machinery noise from sawmill operation",
+      "Pinch points between log and saw blade"
+    ],
+    control: "Ensure all machine guards are in place and workers maintain safe distance from moving parts."
+  },
+  {
+    s: 905, e: 1109,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Workers continue operating bandsaw mill — cutting log into more planks and stacking nearby",
+    hazards: [
+      "Exposed moving bandsaw blade",
+      "Flying sawdust and wood chips",
+      "Sustained high noise from sawmill machinery",
+      "Manual handling of heavy planks near active blade"
+    ],
+    control: "Ensure all machine guards are in place and workers maintain safe distance from moving parts."
+  },
+  {
+    s: 1109, e: 1250,
+    severity: "Medium",
+    top_risk: "Manual handling",
+    activity: "Workers reposition remaining log section on bandsaw mill tracks for further cutting",
+    hazards: [
+      "Manual handling of heavy log sections",
+      "Pinch points while securing log on tracks",
+      "Slips and trips on sawdust-covered floor"
+    ],
+    control: "Implement regular cleaning and use mechanical aids for positioning heavy logs."
+  },
+  {
+    s: 1250, e: 1423,
+    severity: "Medium",
+    top_risk: "Slips / trips / falls",
+    activity: "Worker applies liquid lubricant or preservative to log section before continuing the cut",
+    hazards: [
+      "Slips and trips from liquid spilled on the factory floor",
+      "Potential chemical exposure from the applied liquid substance",
+      "Exposed moving bandsaw blade nearby during application"
+    ],
+    control: "Ensure proper ventilation and PPE when handling chemicals, and clean up spills immediately."
+  },
+  {
+    s: 1423, e: 1640,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Workers continue operating the bandsaw mill — more planks cut and stacked",
+    hazards: [
+      "Exposed moving bandsaw blade",
+      "Flying sawdust and wood chips",
+      "Sustained high noise from sawmill machinery",
+      "Manual handling of heavy planks near active blade"
+    ],
+    control: "Ensure all machine guards are in place and workers maintain safe distance from moving parts."
+  },
+  {
+    s: 1640, e: 1753,
+    severity: "High",
+    top_risk: "Falling objects",
+    activity: "Workers use overhead crane to lift and move cut planks to the stacking area",
+    hazards: [
+      "Risk of planks swinging or dropping during crane lift",
+      "Pinch points during rigging and lifting operations",
+      "Manual handling of heavy planks alongside crane operation"
+    ],
+    control: "Ensure proper rigging techniques and all personnel are clear of the load path."
+  },
+  {
+    s: 1753, e: 1917,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Workers continue cutting remaining log sections into planks on the bandsaw mill",
+    hazards: [
+      "Exposed moving bandsaw blade",
+      "Flying sawdust and wood chips",
+      "High machinery noise",
+      "Pinch points between log and saw blade"
+    ],
+    control: "Ensure all machine guards are in place and workers maintain safe distance from moving parts."
+  },
+  {
+    s: 1917, e: 2174,
+    severity: "High",
+    top_risk: "Moving machinery",
+    activity: "Workers continue cutting and stacking remaining log sections into finished planks",
+    hazards: [
+      "Exposed moving bandsaw blade",
+      "Flying sawdust and wood chips",
+      "Sustained high noise from sawmill machinery",
+      "Manual handling of heavy planks near active blade"
+    ],
+    control: "Ensure all machine guards are in place and workers maintain safe distance from moving parts."
+  },
+  {
+    s: 2174, e: 2256.9,
+    severity: "Low",
+    top_risk: "Slips / trips / falls",
+    activity: "Final stacks of cut planks and remaining log sections shown in the factory",
+    hazards: [
+      "Slips and trips on sawdust-covered floor in storage area",
+      "Manual handling of heavy planks during stacking",
+      "Potential for falling planks from unstable stacks"
+    ],
+    control: "Implement regular cleaning and ensure stacks are stable and properly secured."
+  }
+];
+
+// ── Segment data — Tab C (RAG enhanced) ─────────────────
+const SEGS_C = [
+  {
+    s: 0, e: 23,
+    severity: "High",
+    risk_family: "Manual handling",
+    secondary: "Crush/pinch · Same-level fall · Noise",
+    activity: "Three workers lift and carry a long heavy pipe from the ground and insert it into the lathe chuck",
+    grounded: "Three workers manually lift and carry a pipe estimated >100 kg horizontally over uneven ground, creating acute risk of lumbar disc herniation, shoulder rotator cuff strain, and wrist strain from gripping torque. Loss of grip exposes workers to crushing injury to feet if the pipe drops, and pinch/crush injury to fingers during insertion into the rotating lathe chuck. Ambient lathe noise (~85–95 dBA) impairs verbal coordination, increasing likelihood of mistimed movements.",
+    bs: {
+      manual:    { level: "moderate", text: "Lifting and carrying >100 kg pipe over 10–15 m exposes all three workers to severe lumbar disc compression (L4-L5/L5-S1) and rotator cuff strain from asymmetric loading. Grip fatigue from cylindrical smooth surface increases drop risk." },
+      repetitive: { level: "na",      text: null },
+      hydraulic:  { level: "detected", text: "The lathe chuck is actuated by a hydraulic system (typically 150–200 bar). Rupture of a pressurised line during pipe insertion exposes workers in the lathe enclosure to high-pressure fluid injection injury — a hazard not visible on camera." },
+      chemical:   { level: "na",      text: null }
+    }
+  },
+  {
+    s: 23, e: 142,
+    severity: "Critical",
+    risk_family: "Entanglement",
+    secondary: "Cuts/lacerations · Noise · Same-level fall",
+    activity: "Worker tightens lathe chuck with wrench, starts lathe, engages cutting tool — threading operation in progress",
+    grounded: "Entanglement of hand, arm, or clothing in rotating lathe chuck and pipe can cause degloving injury, forearm fracture, or amputation. Flying metal chips ejected at high velocity can penetrate eyes causing corneal laceration or permanent vision loss. Cutting fluid applied during threading generates aerosol mist — inhalation causes respiratory sensitisation, occupational asthma, and potential Legionella infection from contaminated coolant sump.",
+    bs: {
+      manual:    { level: "moderate", text: "Worker manually guides and positions heavy pipe (50–150 kg) into chuck, requiring awkward forward reach beyond neutral spine posture. Wrench operation causes shoulder impingement, wrist hyperextension, and carpal tunnel syndrome from repetitive torque." },
+      repetitive: { level: "moderate", text: "Repetitive wrench tightening across multiple pipes per shift causes cumulative wrist tendonitis, lateral epicondylitis (tennis elbow), and hand-arm vibration syndrome if a pneumatic wrench is used." },
+      hydraulic:  { level: "detected", text: "Hydraulic chuck actuation system at 100–200 bar — rupture causes high-pressure fluid injection injury to hands/forearms or catastrophic accumulator failure projecting metal fragments. Latent risk — not visible in video footage." },
+      chemical:   { level: "detected", text: "Threading operation generates cutting fluid aerosol mist in the worker's breathing zone. Inhalation causes respiratory sensitisation and occupational asthma. Bacterial contamination (Legionella) in coolant sump creates Legionnaires' disease risk — invisible on camera." }
+    }
+  },
+  {
+    s: 142, e: 195,
+    severity: "High",
+    risk_family: "Crush / pinch",
+    secondary: "Cuts/lacerations · Entanglement · Noise",
+    activity: "Worker stops lathe, removes threaded pipe from chuck, tests coupling fit, reinserts pipe and resumes threading",
+    grounded: "Worker manually removes threaded pipe (>100 kg) from chuck, creating severe crush/pinch hazard to fingers between pipe and chuck jaws. Freshly cut threads present sharp edges causing lacerations during handling. Restarting lathe with worker in proximity creates entanglement risk. Repetitive threading and gauge measurement cycles cause cumulative musculoskeletal injury to wrist, elbow, and shoulder.",
+    bs: {
+      manual:    { level: "moderate", text: "Manual removal and reinsertion of >100 kg pipe requires sustained gripping with trunk flexion over 45°, creating peak lumbar disc compression (L4-L5). Asymmetric loading during extraction causes compensatory torso twisting and lateral bending." },
+      repetitive: { level: "moderate", text: "Threading performed repeatedly throughout shift — repetitive precision gripping of thread gauge, repeated chuck tightening/release, and cyclic lathe control actuation create cumulative microtrauma to wrist, elbow, and shoulder." },
+      hydraulic:  { level: "detected", text: "Lathe chuck hydraulic system (100–200 bar) — rupture during pipe removal operations causes high-pressure fluid injection injury. Hydraulic accumulator failure creates stored energy release risk. Not detectable by visual inspection of the video." },
+      chemical:   { level: "detected", text: "Cutting fluid mist/aerosols remain airborne throughout threading stop/start cycles. Chronic inhalation causes lipoid pneumonia and progressive FEV1 decline. Poorly maintained coolant sumps (inadequate biocide levels) present acute Legionella infection risk." }
+    }
+  },
+  {
+    s: 195, e: 242,
+    severity: "High",
+    risk_family: "Manual handling",
+    secondary: "Crush/pinch · Same-level fall · Noise",
+    activity: "Three workers remove threaded pipe from lathe and carry it horizontally to outdoor pipe storage area",
+    grounded: "Three workers manually handle a threaded pipe (>100 kg) horizontally from lathe to storage, creating severe lumbar strain from asymmetric loading. Loss of grip or coordination failure causes pipe to drop onto feet or lower legs, causing crush fractures. Workers transitioning from indoor to outdoor surface encounter slip and trip hazards, risking uncontrolled pipe release or falls while loaded.",
+    bs: {
+      manual:    { level: "moderate", text: "Initial lift from lathe bed with asymmetric loading causes lumbar strain. Horizontal carry requires sustained shoulder abduction and wrist extension. Controlled lowering to ground in prolonged forward-bent posture (>45° trunk flexion) creates peak lumbar disc compression and acute injury risk." },
+      repetitive: { level: "moderate", text: "If this pipe removal and carry cycle is performed multiple times per shift (typical in threading line batch processing), workers experience cumulative shoulder tendinitis, wrist/forearm tendinitis, and chronic disc degeneration from repeated lifting and lowering cycles." },
+      hydraulic:  { level: "detected", text: "Lathe hydraulic lines (100–200 bar) routed along machine bed and overhead — rupture during adjacent pipe handling creates high-pressure fluid injection injury. Workers may not be aware of pressurised lines nearby." },
+      chemical:   { level: "moderate", text: "Residual cutting fluid mist remains suspended in workshop air after threading. Workers removing pipe are exposed to oil-based coolant aerosols. Dermal contact with cutting fluid residue on pipe surface causes contact dermatitis and oil folliculitis." }
+    }
+  },
+  {
+    s: 242, e: 267.6,
+    severity: "Critical",
+    risk_family: "Entanglement",
+    secondary: "Cuts/lacerations · Noise · Same-level fall",
+    activity: "Worker inserts new pipe into lathe chuck, tightens chuck with wrench, starts lathe and begins threading",
+    grounded: "Rotating chuck and new pipe create severe entanglement hazard — loose clothing, gloves, or hair can be caught causing degloving injury, forearm fracture, or scalp avulsion. Flying metal shavings and chips from threading pose eye injury risk. Inhalation of cutting fluid mist/aerosols during threading causes respiratory sensitisation. Pinch points between chuck jaws and pipe during tightening can cause finger crush injury or amputation.",
+    bs: {
+      manual:    { level: "moderate", text: "Worker manually grips, lifts, and positions pipe (>100 kg) into chuck requiring awkward reach over lathe bed and sustained gripping force. Even with crane for initial lift, final positioning creates lumbar strain, shoulder strain, and wrist/forearm strain." },
+      repetitive: { level: "moderate", text: "Chuck tightening involves repetitive rotational wrist movements (8–12 rotations per jaw, 3–4 jaws per chuck) repeated 10–20 times per shift. Creates cumulative injury to wrist extensors, elbow epicondyles, and shoulder. If pneumatic impact wrench is used, hand-arm vibration syndrome risk." },
+      hydraulic:  { level: "detected", text: "Chuck hydraulic actuation (100–200 bar) — rupture causes high-pressure fluid penetration into skin of hands/arms causing deep tissue necrosis and potential amputation. Hydraulic oil spray causes eye injury and fire risk near lathe motor. Accumulator failure ejects metal fragments." },
+      chemical:   { level: "detected", text: "Threading generates cutting fluid aerosols (0.5–5 mg/m³ oil mist, exceeding recommended exposure limits). Water-soluble coolants harbor Legionella in sumps — contaminated aerosol inhalation causes Legionnaires' disease. Chronic exposure causes progressive COPD-like lung function decline." }
+    }
+  }
+];
+
+// ── Helpers ──────────────────────────────────────────────
+function fmtTime(s) {
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+function sevClass(s) {
+  const map = { Critical: 'sev-critical', High: 'sev-high', Medium: 'sev-medium', Low: 'sev-low' };
+  return map[s] || 'sev-medium';
+}
+
+// ── Build Pegasus segment cards ───────────────────────────
+function buildPegCards(segs, listId, tabKey) {
+  const wrap = document.getElementById(listId);
+  segs.forEach((seg, i) => {
+    const card = document.createElement('div');
+    card.className = 'seg-card';
+    card.id = `card-${tabKey}-${i}`;
+    card.innerHTML = `
+      <div class="seg-card-head">
+        <div class="seg-time">${fmtTime(seg.s)} – ${fmtTime(seg.e)}</div>
+        <div class="sev-pill ${sevClass(seg.severity)}">${seg.severity}</div>
+      </div>
+      <div class="seg-activity">${seg.activity}</div>
+      <div class="risk-tag">${seg.top_risk}</div>
+      <ul class="seg-hazards">
+        ${seg.hazards.map(h => `<li>${h}</li>`).join('')}
+      </ul>
+      <div class="seg-control"><strong>Control:</strong> ${seg.control}</div>
+    `;
+    card.addEventListener('click', () => seekTab(tabKey, seg.s, i));
+    wrap.appendChild(card);
+  });
+}
+
+// ── Build RAG segment cards ───────────────────────────────
+function bsPillClass(level) {
+  if (level === 'detected') return 'bs-detected';
+  if (level === 'moderate') return 'bs-moderate';
+  return 'bs-na';
+}
+function bsPillLabel(key, level) {
+  const labels = {
+    manual:    level === 'na' ? 'Manual Handling' : '⚠ Manual Handling',
+    repetitive: level === 'na' ? 'Repetitive Movements' : '⚠ Repetitive Movements',
+    hydraulic:  level === 'na' ? 'Hydraulic Pressure' : '🔴 Hydraulic Pressure',
+    chemical:   level === 'na' ? 'Chemical Inhalation' : '⚠ Chemical Inhalation'
+  };
+  return labels[key];
+}
+
+function buildRagCards(segs, listId, tabKey) {
+  const wrap = document.getElementById(listId);
+  segs.forEach((seg, i) => {
+    const card = document.createElement('div');
+    card.className = 'seg-card';
+    card.id = `card-${tabKey}-${i}`;
+
+    const bsKeys = ['manual', 'repetitive', 'hydraulic', 'chemical'];
+    const pillsHTML = bsKeys.map(k => {
+      const b = seg.bs[k];
+      const cls = bsPillClass(b.level);
+      const label = bsPillLabel(k, b.level);
+      const hasText = b.text && b.level !== 'na';
+      return `<button class="bs-pill ${cls}" onclick="toggleBs(event,'bs-${tabKey}-${i}-${k}')">${label}</button>
+              ${hasText ? `<div class="bs-expand" id="bs-${tabKey}-${i}-${k}">${b.text}</div>` : ''}`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="seg-card-head">
+        <div class="seg-time">${fmtTime(seg.s)} – ${fmtTime(seg.e)}</div>
+        <div class="sev-pill ${sevClass(seg.severity)}">${seg.severity}</div>
+      </div>
+      <div class="seg-activity">${seg.activity}</div>
+      <div class="rf-tag">${seg.risk_family}</div>
+      <div class="grounded-text">${seg.grounded}</div>
+      <div class="bs-section">
+        <div class="bs-label">Hidden hazards from knowledge base — click to expand</div>
+        <div class="bs-row">${pillsHTML}</div>
+      </div>
+      <div class="seg-control" style="margin-top:6px"><strong>Secondary risks:</strong> ${seg.secondary}</div>
+    `;
+    card.addEventListener('click', (e) => {
+      if (e.target.classList.contains('bs-pill')) return;
+      seekTab(tabKey, seg.s, i);
+    });
+    wrap.appendChild(card);
+  });
+}
+
+function toggleBs(e, id) {
+  e.stopPropagation();
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('show');
+}
+
+// ── Severity → timeline colors ───────────────────────────
+const SEV_DIM = {
+  Critical: 'rgba(157,66,43,0.35)',
+  High:     'rgba(125,93,12,0.40)',
+  Medium:   'rgba(69,66,63,0.45)',
+  Low:      'rgba(48,113,14,0.35)'
+};
+const SEV_ACTIVE = {
+  Critical: '#9D422B',
+  High:     '#7D5D0C',
+  Medium:   '#45423F',
+  Low:      '#30710E'
+};
+const SEV_ACTIVE_BRIGHT = {
+  Critical: '#FFCCC0',
+  High:     '#FDE3A2',
+  Medium:   '#D3D1CF',
+  Low:      '#BFF3A4'
+};
+
+// ── Build clickable segment timeline ─────────────────────
+function buildTimeline(key, segs) {
+  const wrap = document.getElementById(`timeline-${key}`);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const totalDur = segs[segs.length - 1].e;
+  segs.forEach((seg, i) => {
+    const pct = (seg.e - seg.s) / totalDur * 100;
+    const block = document.createElement('div');
+    block.className = 'seg-block';
+    block.id = `tblock-${key}-${i}`;
+    block.style.cssText = `flex: 0 0 ${pct}%; background: ${SEV_DIM[seg.severity]};`;
+    block.title = `${fmtTime(seg.s)}–${fmtTime(seg.e)} · ${seg.severity} · ${seg.top_risk || seg.risk_family}`;
+    // inner fill (playhead progress within this block)
+    const fill = document.createElement('div');
+    fill.className = 'seg-block-fill';
+    fill.id = `tbfill-${key}-${i}`;
+    block.appendChild(fill);
+    // segment number label for wider blocks
+    if (pct > 5) {
+      const num = document.createElement('div');
+      num.className = 'seg-block-num';
+      num.textContent = i + 1;
+      block.appendChild(num);
+    }
+    block.addEventListener('click', () => seekTab(key, seg.s, i));
+    wrap.appendChild(block);
+  });
+}
+
+// ── Player state ─────────────────────────────────────────
+const players = {};
+const hlsInstances = {};
+const activeIdx = { x: -1, a: -1, b: -1, c: -1 };
+const SEGS = { x: SEGS_X, a: SEGS_A, b: SEGS_B, c: SEGS_C };
+
+function setupHls(key) {
+  if (hlsInstances[key]) return;
+  const player = document.getElementById(`player-${key}`);
+  players[key] = player;
+  if (Hls.isSupported()) {
+    const hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+    hls.loadSource(HLS[key]);
+    hls.attachMedia(player);
+    hlsInstances[key] = hls;
+  } else if (player.canPlayType('application/vnd.apple.mpegurl')) {
+    player.src = HLS[key];
+  }
+  player.addEventListener('timeupdate', () => onTimeUpdate(key));
+}
+
+function onTimeUpdate(key) {
+  const player = players[key];
+  if (!player) return;
+  const t = player.currentTime;
+  document.getElementById(`time-${key}`).textContent = fmtTime(t);
+
+  const segs = SEGS[key];
+  let idx = -1;
+  for (let i = 0; i < segs.length; i++) {
+    if (t >= segs[i].s && t < segs[i].e) { idx = i; break; }
+  }
+  if (idx !== -1) {
+    if (idx !== activeIdx[key]) setActive(key, idx);
+    // update fill within active block
+    const seg = segs[idx];
+    const pct = (t - seg.s) / (seg.e - seg.s) * 100;
+    const fill = document.getElementById(`tbfill-${key}-${idx}`);
+    if (fill) fill.style.width = pct + '%';
+  }
+}
+
+function setActive(key, idx) {
+  const segs = SEGS[key];
+  const prev = activeIdx[key];
+  if (prev >= 0) {
+    // card
+    const card = document.getElementById(`card-${key}-${prev}`);
+    if (card) card.classList.remove('active');
+    // timeline block — back to dim
+    const tblock = document.getElementById(`tblock-${key}-${prev}`);
+    if (tblock) tblock.style.background = SEV_DIM[segs[prev].severity];
+    // clear fill
+    const fill = document.getElementById(`tbfill-${key}-${prev}`);
+    if (fill) fill.style.width = '0%';
+  }
+  activeIdx[key] = idx;
+  // card
+  const card = document.getElementById(`card-${key}-${idx}`);
+  if (card) {
+    card.classList.add('active');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  // timeline block — highlight with bright severity color
+  const tblock = document.getElementById(`tblock-${key}-${idx}`);
+  if (tblock) tblock.style.background = SEV_ACTIVE_BRIGHT[segs[idx].severity];
+}
+
+function seekTab(key, startTime, idx) {
+  const player = players[key];
+  if (player) {
+    player.currentTime = startTime + 0.1;
+    player.play().catch(() => {});
+  }
+  setActive(key, idx);
+}
+
+function toggleMute(key) {
+  const player = players[key];
+  if (!player) return;
+  player.muted = !player.muted;
+  document.getElementById(`mute-${key}`).textContent = player.muted ? '🔇 Muted' : '🔊 Audio on';
+}
+
+// ── Tab switching ────────────────────────────────────────
+const TAB_KEYS = ['x', 'b', 'a', 'c'];
+function switchTab(key) {
+  TAB_KEYS.forEach(k => {
+    document.getElementById(`tab-${k}`).classList.remove('active');
+    document.getElementById(`btn-${k}`).classList.remove('active');
+  });
+  document.getElementById(`tab-${key}`).classList.add('active');
+  document.getElementById(`btn-${key}`).classList.add('active');
+  if (!hlsInstances[key]) setupHls(key);
+}
+
+// ── Keyboard navigation ───────────────────────────────────
+document.addEventListener('keydown', (e) => {
+  const activeTab = TAB_KEYS.find(k => document.getElementById(`tab-${k}`).classList.contains('active'));
+  if (!activeTab) return;
+  const segs = SEGS[activeTab];
+  const idx = activeIdx[activeTab];
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    const next = Math.min(idx + 1, segs.length - 1);
+    if (next !== idx) seekTab(activeTab, segs[next].s, next);
+  }
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    const prev = Math.max(idx - 1, 0);
+    if (prev !== idx) seekTab(activeTab, segs[prev].s, prev);
+  }
+});
+
+// ── Init ─────────────────────────────────────────────────
+// ── Prompt modal content ─────────────────────────────────
+(function() {
+  const PROMPT_DEF = [
+    {
+      id: "safety_segment",
+      description: "Distinct work task or activity phases based on what workers are doing and visible workplace conditions. Start a new segment when the primary task, location, or equipment changes meaningfully.",
+      fields: [
+        {
+          name: "activity",
+          type: "string",
+          description: "What the worker(s) are doing — specific action and equipment/material involved. Not a summary: describe the observable action."
+        },
+        {
+          name: "hazards",
+          type: "array",
+          description: "Concrete visible safety hazards in this segment. Each item is one short plain-language description of something actually visible that could injure a worker (e.g. 'No gloves while handling metal chips', 'Rotating chuck within arm reach'). List 2–5 items.",
+          items: { type: "string" }
+        },
+        {
+          name: "top_risk",
+          type: "string",
+          description: "The single most significant risk category present in this segment.",
+          enum: [
+            "Manual handling", "Moving machinery", "Working at height",
+            "Falling objects", "Vehicle / forklift", "Chemical / fumes",
+            "Electrical", "Slips / trips / falls", "Cuts / lacerations",
+            "Burns / hot work", "PPE gap", "Entanglement",
+            "Crush / pinch", "None identified"
+          ]
+        },
+        {
+          name: "severity",
+          type: "string",
+          description: "Overall risk severity. Critical = likely serious/fatal injury; High = significant injury; Medium = moderate injury possible; Low = minor or negligible risk.",
+          enum: ["Critical", "High", "Medium", "Low"]
+        },
+        {
+          name: "control",
+          type: "string",
+          description: "The single most important risk control measure for this segment. One sentence."
+        }
+      ]
+    }
+  ];
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function highlight(json) {
+    return json.replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      function(match) {
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) {
+            return '<span class="c-key">' + esc(match) + '</span>';
+          }
+          return '<span class="c-str">' + esc(match) + '</span>';
+        }
+        if (/true|false|null/.test(match)) return '<span class="c-punc">' + esc(match) + '</span>';
+        return '<span class="c-num">' + esc(match) + '</span>';
+      }
+    );
+  }
+
+  const raw = JSON.stringify(PROMPT_DEF, null, 2);
+  document.getElementById('promptCode').innerHTML = highlight(raw);
+})();
+
+buildPegCards(SEGS_X, 'list-x', 'x');
+buildPegCards(SEGS_A, 'list-a', 'a');
+buildPegCards(SEGS_B, 'list-b', 'b');
+buildRagCards(SEGS_C, 'list-c', 'c');
+buildTimeline('x', SEGS_X);
+buildTimeline('a', SEGS_A);
+buildTimeline('b', SEGS_B);
+buildTimeline('c', SEGS_C);
+setupHls('x');
+</script>
+</body>
+</html>
