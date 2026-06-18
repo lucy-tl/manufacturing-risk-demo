@@ -242,6 +242,7 @@ body {
   border-radius: 10px;
   overflow: hidden;
   background: #000;
+  position: relative;
 }
 video {
   width: 100%;
@@ -699,7 +700,7 @@ video {
 <script>
 // ── HLS URLs ────────────────────────────────────────────
 const HLS = {
-  x: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b790f6885aef52c4dd41/hlses/playlist.m3u8",
+  x: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a334a3948f31ab1d518f43f/hlses/playlist.m3u8",
   a: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b7da19c0e4a6e766b5e3/hlses/playlist.m3u8",
   b: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b78fe6aff1c3716d7d38/hlses/playlist.m3u8",
   c: "https://deuqpmn4rs7j5.cloudfront.net/64014aa08e079b9c96f4a55c/assets/6a30b7da19c0e4a6e766b5e3/hlses/playlist.m3u8"
@@ -708,7 +709,7 @@ const HLS = {
 // ── Segment data — Tab X (Pegasus, Pipe Threading Tutorial) ─
 const SEGS_X = [
   {
-    s: 0, e: 106,
+    s: 0, e: 101,
     severity: "Low",
     top_risk: "Cuts / lacerations",
     activity: "Worker at workbench introduces the pipe threading task, handling metal pipe samples and explaining project goals",
@@ -720,7 +721,7 @@ const SEGS_X = [
     control: "Wear cut-resistant gloves when handling sharp metal parts."
   },
   {
-    s: 106, e: 176,
+    s: 101, e: 171,
     severity: "Low",
     top_risk: "Cuts / lacerations",
     activity: "Worker consults Machinery's Handbook to find 2-inch pipe thread specifications — pitch, taper length, and dimensions",
@@ -731,7 +732,7 @@ const SEGS_X = [
     control: "Handle measuring tools with care to avoid cuts."
   },
   {
-    s: 176, e: 249,
+    s: 171, e: 244,
     severity: "Medium",
     top_risk: "Moving machinery",
     activity: "Worker explains and verifies the taper attachment setup on the manual lathe using the digital readout (DRO)",
@@ -743,7 +744,7 @@ const SEGS_X = [
     control: "Ensure the machine is fully stopped before making any adjustments to the taper attachment."
   },
   {
-    s: 249, e: 305,
+    s: 244, e: 300,
     severity: "Medium",
     top_risk: "Crush / pinch",
     activity: "Worker mounts a rusty 2-inch pipe in the lathe chuck, measures stick-out with a ruler, and tightens chuck jaws",
@@ -755,7 +756,7 @@ const SEGS_X = [
     control: "Use proper chuck key technique and keep hands clear of jaws during tightening."
   },
   {
-    s: 305, e: 453,
+    s: 300, e: 448,
     severity: "High",
     top_risk: "Moving machinery",
     activity: "Worker faces the pipe end and makes light roughing cuts to establish a shoulder stop using the taper attachment",
@@ -767,7 +768,7 @@ const SEGS_X = [
     control: "Wear safety glasses and face shield; keep hands away from all rotating parts at all times."
   },
   {
-    s: 453, e: 532,
+    s: 448, e: 527,
     severity: "Low",
     top_risk: "Crush / pinch",
     activity: "Worker mounts a dial indicator on the lathe toolpost to set and measure precise thread cut depth",
@@ -779,7 +780,7 @@ const SEGS_X = [
     control: "Secure the dial indicator firmly and keep hands clear of moving slides."
   },
   {
-    s: 532, e: 653,
+    s: 527, e: 648,
     severity: "High",
     top_risk: "Moving machinery",
     activity: "Worker performs the first roughing threading cut, engaging the taper attachment and checking diameter progress with calipers",
@@ -791,7 +792,7 @@ const SEGS_X = [
     control: "Wear appropriate PPE and ensure machine guards are in place during all cuts."
   },
   {
-    s: 653, e: 765,
+    s: 648, e: 760,
     severity: "Medium",
     top_risk: "Moving machinery",
     activity: "Worker changes lathe gears to set thread pitch, then performs a chamfering cut on the pipe end using the taper attachment",
@@ -803,7 +804,7 @@ const SEGS_X = [
     control: "Ensure machine is fully stopped before changing gears; wear eye protection during all cutting."
   },
   {
-    s: 765, e: 885,
+    s: 760, e: 880,
     severity: "High",
     top_risk: "Moving machinery",
     activity: "Worker takes multiple progressive threading cuts, applying spray cutting lubricant and checking thread form with a gauge between passes",
@@ -815,7 +816,7 @@ const SEGS_X = [
     control: "Wear safety glasses and gloves; ensure proper ventilation when using spray lubricants."
   },
   {
-    s: 885, e: 1061,
+    s: 880, e: 1056,
     severity: "High",
     top_risk: "Moving machinery",
     activity: "Worker performs final threading cuts, checks fit with a thread gauge, and executes a cleanup chamfer on the thread ends",
@@ -827,7 +828,7 @@ const SEGS_X = [
     control: "Stop the machine completely before checking thread fit with a gauge."
   },
   {
-    s: 1061, e: 1148.5,
+    s: 1056, e: 1143.5,
     severity: "Low",
     top_risk: "Cuts / lacerations",
     activity: "Worker inspects and tests the finished pipe thread with a coupling gauge, returns to workbench to review the completed part",
